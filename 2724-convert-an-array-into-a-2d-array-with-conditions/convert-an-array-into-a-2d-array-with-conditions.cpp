@@ -1,55 +1,29 @@
 class Solution {
 public:
     vector<vector<int>> findMatrix(vector<int>& nums) {
-        // TC: O(N^2) worst case
-        // Auxiliary SC: O(1) excluding output
-        // SC including output: O(N)
+        // TC: O(N) average
+        // SC: O(N)
 
-        // Initially create one empty row
-        vector<vector<int>> ans(1);
+        unordered_map<int,int> mp; // Element -> frequency
 
-        int n = nums.size();
+        vector<vector<int>> ans;
 
-        // Traverse each element of original array
-        for(int i = 0; i < n; i++)
+        for(auto x : nums)
         {
-            // Check whether current element has been inserted
-            int ins = 0;
+            // Previous frequency determines the row index
+            int row = mp[x];
 
-            // Traverse all existing rows
-            for(int j = 0; j < ans.size(); j++)
+            // If required row does not exist, create a new row
+            if(row == ans.size())
             {
-                // Check whether nums[i] exists in current row
-                int ch = 0;
-
-                // Traverse elements of current row
-                for(int k = 0; k < ans[j].size(); k++)
-                {
-                    if(ans[j][k] == nums[i])
-                    {
-                        ch = 1;
-                    }
-                }
-
-                // If element is absent, insert into current row
-                if(ch == 0)
-                {
-                    ans[j].push_back(nums[i]);
-
-                    // Mark current element as inserted
-                    ins = 1;
-
-                    // No need to check further rows
-                    break;
-                }
+                ans.push_back({});
             }
 
-            // Element already exists in every existing row
-            // Therefore create a new row
-            if(ins == 0)
-            {
-                ans.push_back({nums[i]});
-            }
+            // Insert element into its corresponding row
+            ans[row].push_back(x);
+
+            // Increase frequency for future occurrences
+            mp[x]++;
         }
 
         return ans;
