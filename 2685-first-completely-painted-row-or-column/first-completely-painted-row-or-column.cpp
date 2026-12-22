@@ -2,53 +2,60 @@ class Solution {
 public:
 
     int firstCompleteIndex(vector<int>& arr, vector<vector<int>>& mat) {
-        // Optimized approach: Hashmap + Frequency arrays
-        // TC: O(M*N + M*N) = O(M*N) average
-        // SC: O(M*N + M + N) = O(M*N)
+        // Optimized approach: Hashmap + Min-Max technique
+        // TC: O(M*N + M*N + M*N) = O(M*N) average
+        // SC: O(M*N)
 
         int m = mat.size();    // Number of rows
         int n = mat[0].size(); // Number of columns
 
-        // Store matrix value -> {row, col}
-        unordered_map<int, pair<int,int>> mp;
+        // Store element -> index at which it gets painted
+        unordered_map<int,int> mp;
 
-        // rowcnt[i] = number of painted cells in row i
-        vector<int> rowcnt(m,0);
+        // Precompute painting index of every element
+        for(int i=0; i<arr.size(); i++)
+        {
+            mp[arr[i]] = i;
+        }
 
-        // colcnt[j] = number of painted cells in column j
-        vector<int> colcnt(n,0);
+        // Store earliest completion index among all rows and columns
+        int minIdx = INT_MAX;
 
-        // Precompute position of every matrix element
-        // TC: O(M*N) average
+        // STEP 1: Check completion index of each row
         for(int i=0; i<m; i++)
         {
+            int lastIdx = INT_MIN;
+
             for(int j=0; j<n; j++)
             {
-                mp[mat[i][j]] = {i,j};
+                int val = mat[i][j];
+
+                // Row completes when its last cell gets painted
+                lastIdx = max(lastIdx, mp[val]);
             }
+
+            // Minimum completion index among all processed rows
+            minIdx = min(minIdx, lastIdx);
         }
 
-        // Process elements in the given painting order
-        // TC: O(M*N) average
-        for(int i=0; i<m*n; i++)
+        // STEP 2: Check completion index of each column
+        for(int j=0; j<n; j++)
         {
-            int val = arr[i];
+            int lastIdx = INT_MIN;
 
-            // Find position of current element using hashmap
-            auto [row,col] = mp[val];
+            for(int i=0; i<m; i++)
+            {
+                int val = mat[i][j];
 
-            // Painting a cell increases the painted count
-            // of its corresponding row and column
-            rowcnt[row]++;
-            colcnt[col]++;
+                // Column completes when its last cell gets painted
+                lastIdx = max(lastIdx, mp[val]);
+            }
 
-            // Every row contains n elements
-            // Every column contains m elements
-            // Check completion in O(1) time
-            if(rowcnt[row]==n || colcnt[col]==m)
-                return i; // Earliest valid index
+            // Minimum completion index among all rows
+            // and processed columns
+            minIdx = min(minIdx, lastIdx);
         }
 
-        return -1;
+        return minIdx;
     }
 };
