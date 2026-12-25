@@ -4,11 +4,20 @@ public:
         // TC: O(log N)
         // SC: O(1)
 
-        // Find the first character strictly greater than target
-        auto it = upper_bound(letters.begin(), letters.end(), target);
-
-        // If no greater character exists, wrap around
-        // and return the first character
-        return it == letters.end() ? letters[0] : *it;
+        int n=letters.size();
+        int l=0,r=n-1;
+        int ans=0;      //stores idx 
+        while(l<=r)
+        {
+            int mid=(l+r)>>1;
+            if(letters[mid]>target)
+            {
+                ans=mid;
+                r=mid-1;
+            }
+            else
+            l=mid+1;
+        }
+        return letters[ans];
     }
 };
